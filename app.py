@@ -31,6 +31,7 @@ NAV_ITEMS = (
     "Programs",
     "Projects",
     "Machinery",
+    "Inventory",
     "Contact",
 )
 MENTOR_PHOTO_DIR = Path(__file__).parent / "assets" / "mentors"
@@ -855,6 +856,17 @@ def render_contact() -> None:
             else:
                 st.error(result_message)
 
+def render_inventory() -> None:
+    st.title("Inventory")
+    st.write("Open the CARE IDEA LAB inventory website.")
+    st.link_button(
+        "Open Inventory",
+        "https://idea-lab-care-pie.onrender.com/",
+        icon=":material/inventory_2:",
+        type="primary",
+    )
+
+
 def resolve_api_base_url() -> str:
     raw_url = os.environ.get("IDEA_LAB_CONTACT_API_URL", "").strip()
     if not raw_url:
@@ -1399,6 +1411,8 @@ elif selected_page == "Projects":
     render_projects()
 elif selected_page == "Machinery":
     render_machinery()
+elif selected_page == "Inventory":
+    render_inventory()
 elif selected_page == "Contact":
     render_contact()
 else:
