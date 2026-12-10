@@ -1,7 +1,7 @@
-# IDEA Lab contact API
+# CARE IDEA LAB contact API
 
-The Node.js backend sends messages from the CARE College of Engineering IDEA
-Lab contact form through the Resend HTTPS API. It exposes `/health` and
+The Node.js backend sends messages from the CARE IDEA LAB contact form at
+CARE College of Engineering through the Resend HTTPS API. It exposes `/health` and
 `POST /api/contact`.
 
 ## Configure email

@@ -2,7 +2,7 @@
   "name": "idea-lab-contact-api",
   "version": "1.0.0",
   "private": true,
-  "description": "Email contact API for the CARE College of Engineering AICTE IDEA Lab website",
+  "description": "Email contact API for the CARE IDEA LAB website at CARE College of Engineering",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

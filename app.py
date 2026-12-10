@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import base64
 import json
 import logging
+import mimetypes
 import os
 import re
 import socket
@@ -20,7 +22,7 @@ logger = logging.getLogger(__name__)
 load_dotenv(Path(__file__).parent / ".env")
 
 st.set_page_config(
-    page_title="AICTE IDEA Lab | CARE College of Engineering",
+    page_title="CARE IDEA LAB | CARE College of Engineering",
     page_icon=":material/precision_manufacturing:",
     layout="wide",
 )
@@ -35,8 +37,6 @@ NAV_ITEMS = (
     "Contact",
 )
 MENTOR_PHOTO_DIR = Path(__file__).parent / "assets" / "mentors"
-COLLEGE_LOGO_PATH = Path(__file__).parent / "assets" / "care-college-logo.png"
-IDEA_LAB_LOGO_PATH = Path(__file__).parent / "assets" / "aicte-idea-lab-logo.png"
 TECH_GURUS = (
     (
         "Mr. R Saravanan",
@@ -86,7 +86,7 @@ ACTIVITIES = (
         "1",
         "Faculty Development Program (FDP)",
         "Faculty Members",
-        "To equip faculties with hands-on expertise in IDEA Lab tools and technologies to effectively mentor students in innovation and entrepreneurship.",
+        "To equip faculties with hands-on expertise in CARE IDEA LAB tools and technologies to effectively mentor students in innovation and entrepreneurship.",
         "Twice a year",
     ),
     (
@@ -114,7 +114,7 @@ ACTIVITIES = (
         "5",
         "Industry Awareness Workshops",
         "Industry Participants",
-        "To promote collaboration between CARE College of Engineering and industry through awareness of IDEA Lab facilities.",
+        "To promote collaboration between CARE College of Engineering and industry through awareness of CARE IDEA LAB facilities.",
         "Once in three months",
     ),
     (
@@ -128,49 +128,49 @@ ACTIVITIES = (
         "7",
         "Professional Skilling Programs",
         "ITI / School Pass-out Students",
-        "To enhance hands-on technical skills in fabrication and manufacturing using AICTE IDEA Lab facilities.",
+        "To enhance hands-on technical skills in fabrication and manufacturing using CARE IDEA LAB facilities.",
         "Once per quarter",
     ),
     (
         "8",
         "School Teachers Awareness Program",
         "School Teachers",
-        "To familiarize school teachers with AICTE IDEA Lab facilities and experiential learning opportunities.",
+        "To familiarize school teachers with CARE IDEA LAB facilities and experiential learning opportunities.",
         "Twice a year",
     ),
     (
         "9",
         "Projects by School Students",
         "School Students",
-        "To encourage school students to develop innovative projects using AICTE IDEA Lab resources.",
+        "To encourage school students to develop innovative projects using CARE IDEA LAB resources.",
         "Once a year",
     ),
     (
         "10",
         "Open Day for School Students",
         "School Students (XI–XII)",
-        "To inspire young learners by providing exposure to AICTE IDEA Lab facilities and innovations.",
+        "To inspire young learners by providing exposure to CARE IDEA LAB facilities and innovations.",
         "Once a year",
     ),
     (
         "11",
         "Participation in Technical Exhibitions",
         "Students & Faculty",
-        "To showcase innovations, prototypes, and research outcomes developed at AICTE IDEA Lab.",
+        "To showcase innovations, student projects, and research outcomes developed at CARE IDEA LAB.",
         "Once a year",
     ),
     (
         "12",
         "Newsletter",
         "All Stakeholders",
-        "To disseminate updates and achievements of AICTE IDEA Lab to stakeholders.",
+        "To disseminate updates and achievements of CARE IDEA LAB to stakeholders.",
         "Monthly / Bi-monthly",
     ),
     (
         "13",
         "Webpage",
         "All Stakeholders",
-        "To maintain an active online presence showcasing AICTE IDEA Lab activities and outcomes.",
+        "To maintain an active online presence showcasing CARE IDEA LAB activities and outcomes.",
         "Weekly / Bi-weekly",
     ),
     (
@@ -214,7 +214,7 @@ EQUIPMENT = (
     (
         "PCB Milling Machine",
         "A PCB milling machine is a standalone system capable of carrying out all "
-        "the necessary steps to fabricate a prototype circuit board, except for "
+        "the necessary steps to fabricate a test circuit board, except for "
         "via insertion and through-hole plating. It operates using a standard AC "
         "mains power supply and requires only a shop-type vacuum cleaner for dust "
         "extraction.",
@@ -249,36 +249,75 @@ EQUIPMENT = (
         "is a compact, multifunctional tool used for precision turning and "
         "milling operations.",
     ),
+    (
+        "Portable Welding Machine",
+        "A portable arc welding machine supports supervised metal fabrication "
+        "and student project work.",
+    ),
+    (
+        "Digital Microscope",
+        "A digital microscope helps students view and document fine details on "
+        "electronic components, fabricated parts, and material samples.",
+    ),
+    (
+        "Drilling Machine, 1 HP Motor",
+        "A 1 HP drilling machine supports supervised hole-making and workshop "
+        "project fabrication.",
+    ),
+    (
+        "Motorized Coil Winding Machine",
+        "A motorized coil winding machine helps prepare coils for supervised "
+        "electrical and electronics projects.",
+    ),
+    (
+        "3D Scanner",
+        "A 3D scanner captures the shape of objects as digital models for design "
+        "and modeling workflows.",
+    ),
+    (
+        "Benchtop Grinder Machine",
+        "A benchtop grinder supports supervised surface finishing and preparation "
+        "of workshop components.",
+    ),
+    (
+        "Vinyl Cutter",
+        "A vinyl cutter uses a controlled cutting blade to create lettering and "
+        "shapes for graphics and signage.",
+    ),
+    (
+        "Wood Lathe",
+        "A wood lathe shapes suitable wood stock into rounded components and "
+        "decorative forms for supervised projects.",
+    ),
+    (
+        "Plotter Printer HP",
+        "An HP printer produces project diagrams, layouts, and documentation; "
+        "supported sizes and media depend on the exact model.",
+    ),
+    (
+        "Advanced Motorized Sewing Machine",
+        "A motorized sewing machine supports supervised garment, textile, and "
+        "fabric project work.",
+    ),
 )
 
 def render_home() -> None:
-    hero_left, hero_right = st.columns([1.15, 0.85], vertical_alignment="center")
-
-    with hero_left:
-        st.caption("INNOVATION · DESIGN · ENGINEERING · APPLICATION")
-        st.title("Ideas take shape here.")
-        st.subheader("AICTE IDEA Lab")
-        st.write("CARE College of Engineering")
-        st.write(
-            "A collaborative space for students to explore ideas, learn by doing, "
-            "and develop practical solutions through hands-on engineering."
-        )
-        st.badge("Student innovation space", icon=":material/lightbulb:")
-    with hero_right:
-        with st.container(border=True, key="hero-logo-card"):
-            st.image(
-                str(IDEA_LAB_LOGO_PATH),
-                alt="AICTE and IDEA Lab logos",
-                width="stretch",
-            )
-            st.caption("AICTE IDEA Lab")
+    st.caption("INNOVATION · DESIGN · ENGINEERING · APPLICATION")
+    st.title("Ideas take shape here.")
+    st.subheader("CARE IDEA LAB")
+    st.write("CARE College of Engineering")
+    st.write(
+        "A collaborative space for students to explore ideas, learn by doing, "
+        "and develop practical solutions through hands-on engineering."
+    )
+    st.badge("Student innovation space", icon=":material/lightbulb:")
 
     st.space("large")
-    st.header("From curiosity to prototype")
+    st.header("From curiosity to creation")
     st.write(
-        "The IDEA Lab supports a practical, interdisciplinary approach to learning. "
+        "CARE IDEA LAB supports a practical, interdisciplinary approach to learning. "
         "Students can explore concepts, work together, and turn project ideas into "
-        "prototypes as verified lab resources and programs become available."
+        "practical solutions as verified lab resources and programs become available."
     )
     pillars = st.columns(3)
     for column, icon, heading, description in zip(
@@ -355,7 +394,7 @@ def render_mission_vision() -> None:
         st.subheader("Our mission", icon=":material/track_changes:")
         st.write(
             "To encourage innovation through practical learning, accessible "
-            "prototyping, collaborative research, and the development of student "
+            "hands-on making, collaborative research, and the development of student "
             "projects that connect engineering knowledge with real-world needs."
         )
     with vision.container(border=True, height="stretch"):
@@ -371,10 +410,10 @@ def render_mission_vision() -> None:
     for column, icon, heading, description in zip(
         goals,
         (":material/emoji_objects:", ":material/build:", ":material/groups:"),
-        ("Innovation", "Prototyping", "Student projects"),
+        ("Innovation", "Design & making", "Student projects"),
         (
             "Make space for curiosity, experimentation, and new approaches.",
-            "Build practical capability by taking concepts into prototypes.",
+            "Build practical capability by turning concepts into useful solutions.",
             "Support collaborative projects, research, and applied learning.",
         ),
     ):
@@ -384,9 +423,9 @@ def render_mission_vision() -> None:
 
 def render_programs() -> None:
     st.title("Programs")
-    st.header("Proposed Activities for IDEA LAB")
+    st.header("Proposed Activities for CARE IDEA LAB")
     st.write(
-        "Proposed Activities for AICTE IDEA Lab, CARE College of Engineering include "
+        "Proposed Activities for CARE IDEA LAB at CARE College of Engineering include "
         "hands-on innovation workshops, design thinking and problem-solving sessions, "
         "interdisciplinary project development, prototyping and product realization "
         "activities, student innovation challenges and hackathons, faculty- and "
@@ -491,35 +530,6 @@ def render_programs() -> None:
         }
         main [data-testid="stImage"]:hover img {
             transform: scale(1.018);
-        }
-        .st-key-hero-logo-card {
-            height: 100%;
-            min-height: 20rem;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            padding: 1.25rem;
-            border-color: var(--idea-border);
-            border-radius: 1rem;
-            background: linear-gradient(145deg, var(--idea-white), var(--idea-light-blue));
-            box-shadow: 0 5px 18px rgba(18, 59, 99, 0.055);
-            transition: transform 220ms ease, box-shadow 220ms ease,
-                border-color 220ms ease;
-        }
-        .st-key-hero-logo-card:hover {
-            transform: translateY(-2px);
-            border-color: rgba(39, 137, 201, 0.38);
-            box-shadow: 0 10px 26px rgba(18, 59, 99, 0.1);
-        }
-        .st-key-hero-logo-card [data-testid="stImage"] img {
-            width: auto;
-            max-width: 100%;
-            max-height: 15rem;
-            margin: 0 auto;
-            object-fit: contain;
-        }
-        .st-key-hero-logo-card [data-testid="stCaptionContainer"] {
-            text-align: center;
         }
         main [data-testid="stTextInput"] input,
         main [data-testid="stNumberInput"] input,
@@ -733,7 +743,7 @@ def _log_backend_failure(
             flags=re.IGNORECASE,
         )[:300]
     logger.warning(
-        "IDEA Lab backend request failed "
+        "CARE IDEA LAB backend request failed "
         "(host=%s method=%s category=%s status=%s detail=%s).",
         hostname,
         method,
@@ -759,14 +769,313 @@ def render_machinery() -> None:
         st.info("No equipment matches your search. Try a different search term.")
         return
 
+    showcases = {
+        "PCB Milling Machine": (
+            "pcb-milling-machine.webp",
+            "PCB milling machine",
+            "IDEAS YOU CAN MILL",
+            "From circuit design to first board",
+            "Explore circuit-board designs this machine can help bring to life:",
+            (
+                ("Microcontroller boards", "Custom breakout and controller boards for learning projects."),
+                ("Sensor circuits", "Small boards for connecting sensors to an electronics project."),
+                ("LED circuits", "Circuit boards for LED indicators and simple lighting designs."),
+                ("Robotics electronics", "Boards for testing control and interface circuits in robotics."),
+                ("Power and control", "Early layouts for low-voltage power and control experiments."),
+                ("Custom circuit ideas", "Single- or double-sided boards for testing a new circuit layout."),
+            ),
+            "Examples for learning and design. Components are fitted separately; "
+            "via insertion and through-hole plating are not performed by this machine.",
+        ),
+        "Laser Cutter": (
+            "laser-cutting-machine.webp",
+            "Laser cutter with its lid open",
+            "IDEAS YOU CAN CUT",
+            "From flat sheet to finished design",
+            "Explore parts and designs this laser cutter can help create:",
+            (
+                ("Signs and nameplates", "Cut or engraved lettering for labels and displays."),
+                ("Model components", "Precisely cut pieces for scale models and project mockups."),
+                ("Enclosure panels", "Flat panels and outlines for custom project enclosures."),
+                ("Stencils and templates", "Reusable shapes and guides for repeatable project work."),
+                ("Decorative panels", "Custom patterns and cutouts for creative designs."),
+                ("Packaging mockups", "Early-stage shapes for testing packaging concepts."),
+            ),
+            "Examples for learning and design. Use only material types and "
+            "thicknesses approved for this machine; assemble cut parts separately.",
+        ),
+        "3D PRINTER": (
+            "3d-printer-bambu-lab-p1s.webp",
+            "Bambu Lab P1S 3D printer",
+            "IDEAS YOU CAN PRINT",
+            "From digital model to physical object",
+            "Explore objects this 3D printer can help bring into the real world:",
+            (
+                ("Brackets and mounts", "Custom supports and fittings for project assemblies."),
+                ("Enclosures and cases", "Purpose-shaped housings for electronics and project models."),
+                ("Scale models", "Detailed forms for design reviews and classroom demonstrations."),
+                ("Jigs and fixtures", "Helpful guides for holding or aligning parts during project work."),
+                ("Custom knobs and handles", "Ergonomic shapes tailored to a specific project."),
+                ("Product form studies", "Early physical models to review shape, fit, and proportions."),
+            ),
+            "Examples for learning and design. Use approved filament and printer "
+            "settings; test printed parts before using them in functional assemblies.",
+        ),
+        "CNC ROUTER": (
+            "cnc-router.png",
+            "CNC router with its cutting bed",
+            "IDEAS YOU CAN ROUTE",
+            "From digital design to routed part",
+            "Explore parts and forms this CNC router can help create:",
+            (
+                ("Sign panels and lettering", "Cut shapes and lettering for signs and displays."),
+                ("Enclosure panels", "Flat parts for custom project housings and assemblies."),
+                ("Furniture components", "Sample panels, joints, and design details."),
+                ("Relief carvings", "Decorative or instructional raised and recessed patterns."),
+                ("Jigs and templates", "Guides to help position or repeat project operations."),
+                ("Mould patterns", "Shaped patterns for design and fabrication experiments."),
+            ),
+            "Examples for learning and design. Use only approved workpiece materials, "
+            "tooling, and settings; secure stock and check parts before use.",
+        ),
+        "MINI DESKTOP LATHE CUM MILLING": (
+            "mini-desktop-lathe-cum-milling.png",
+            "Mini desktop lathe with milling attachment",
+            "IDEAS YOU CAN TURN AND MILL",
+            "From raw stock to a precise small part",
+            "Explore small components this combined machine can help create:",
+            (
+                ("Shafts and spacers", "Turned cylindrical parts for student assemblies."),
+                ("Bushings and sleeves", "Simple turned forms for fit and clearance experiments."),
+                ("Knobs and standoffs", "Custom-shaped controls and supports for project builds."),
+                ("Flats and slots", "Milled features added to small workpieces."),
+                ("Small fixtures", "Components that help position or align a project assembly."),
+                ("Practice part samples", "Basic shapes for learning turning and milling operations."),
+            ),
+            "Examples for learning and design. Use approved stock and tooling, "
+            "secure each workpiece, and follow lab operating procedures.",
+        ),
+        "Portable Welding Machine": (
+            "portable-welding-machine.png",
+            "Portable ARC-200 Nano welding machine with leads",
+            "IDEAS YOU CAN WELD",
+            "From separate pieces to a joined assembly",
+            "Explore metalwork projects that can be developed with trained supervision:",
+            (
+                ("Metal brackets", "Simple support pieces for student project assemblies."),
+                ("Small frames", "Frame sections for early fabrication projects."),
+                ("Equipment stands", "Basic stands and supports for workshop projects."),
+                ("Tool holders", "Metal holders and organizers for shared workspaces."),
+                ("Joint practice samples", "Sample joints for supervised welding practice."),
+                ("Fabrication test pieces", "Small coupons to evaluate a design before building."),
+            ),
+            "Examples for supervised learning only. Follow lab safety procedures and use "
+            "the required PPE and ventilation; welding should be done by trained users.",
+        ),
+        "Digital Microscope": (
+            "digital-microscope.png",
+            "USB digital microscope with stand",
+            "DETAILS WORTH A CLOSER LOOK",
+            "Zoom in, inspect, and document",
+            "Use the digital microscope to examine project details such as:",
+            (
+                ("PCB solder joints", "View soldered connections and component placement."),
+                ("Circuit traces and pads", "Inspect board features during electronics projects."),
+                ("3D-printed surfaces", "Compare print layers, edges, and small surface details."),
+                ("Machined edges", "Examine finish and features on small fabricated parts."),
+                ("Material samples", "Observe surface texture and compare sample details."),
+                ("Project documentation", "Capture close-up views for notes, reports, and reviews."),
+            ),
+            "Example inspection uses. Image detail depends on focus, lighting, and the "
+            "microscope setup; follow the device instructions when capturing samples.",
+        ),
+        "Drilling Machine, 1 HP Motor": (
+            "drilling-machine-1hp.png",
+            "Green 1 HP bench drilling machine",
+            "IDEAS YOU CAN DRILL",
+            "From layout marks to accurate holes",
+            "Explore parts this drilling machine can help prepare for a project:",
+            (
+                ("Mounting-hole patterns", "Hole layouts for panels and equipment mounts."),
+                ("Drilled brackets", "Brackets for joining project components."),
+                ("Fixture plates", "Plates with holes for holding or positioning parts."),
+                ("Assembly plates", "Flat parts prepared for bolted project assemblies."),
+                ("Spacer blocks", "Drilled blocks for fit and alignment studies."),
+                ("Practice samples", "Sample workpieces for supervised drilling practice."),
+            ),
+            "Examples for supervised learning. Secure each workpiece, use approved bits "
+            "and materials, and follow lab procedures with appropriate PPE.",
+        ),
+        "Motorized Coil Winding Machine": (
+            "motorized-coil-winding-machine.png",
+            "Motorized coil winding machine with wire guide and turn counter",
+            "IDEAS YOU CAN WIND",
+            "From wire turns to working coil",
+            "Explore coil designs for supervised electrical projects:",
+            (
+                ("Transformer coils", "Sample windings for learning about magnetic coupling."),
+                ("Inductors", "Coils for basic circuit experiments and demonstrations."),
+                ("Electromagnet coils", "Windings for supervised magnetism and actuation projects."),
+                ("Solenoid coils", "Coils for exploring simple linear actuation concepts."),
+                ("Relay winding samples", "Example coils for studying electromagnetic switching."),
+                ("Winding practice samples", "Repeatable coil samples for learning and comparison."),
+            ),
+            "Examples for learning only. Coil suitability depends on wire, former, and design; "
+            "follow machine instructions and lab procedures under supervision.",
+        ),
+        "3D Scanner": (
+            "3d-scanner.png",
+            "Handheld 3D scanner",
+            "IDEAS YOU CAN SCAN",
+            "From physical object to digital model",
+            "Capture object shapes to support design and modeling tasks:",
+            (
+                ("Scan-to-model references", "Use a scanned mesh as a starting point for CAD work."),
+                ("Replacement part studies", "Capture an existing part's shape as a modeling reference."),
+                ("3D print preparation", "Bring scanned geometry into a workflow for editing and printing."),
+                ("Shape comparisons", "View and compare object forms during a design review."),
+                ("Product form capture", "Record the outer form of an object for concept development."),
+                ("Learning demonstrations", "Explore how physical objects become digital geometry."),
+            ),
+            "Scans are reference geometry, not certified measurements. Results depend on "
+            "the object, setup, and supported software; follow the scanner instructions.",
+        ),
+        "Benchtop Grinder Machine": (
+            "benchtop-grinder-machine.png",
+            "Green benchtop grinder with two guarded grinding wheels",
+            "IDEAS YOU CAN FINISH",
+            "Refine edges and prepare parts",
+            "Explore finishing tasks this benchtop grinder can support:",
+            (
+                ("Deburring edges", "Remove rough edges from suitable fabricated parts."),
+                ("Surface smoothing", "Refine surfaces on approved workshop components."),
+                ("Tool upkeep", "Support supervised maintenance of compatible tools."),
+                ("Assembly preparation", "Prepare suitable parts for fit and assembly checks."),
+                ("Part finishing", "Improve the finish of non-critical project pieces."),
+                ("Grinding samples", "Create sample pieces for supervised finishing practice."),
+            ),
+            "Examples for trained, supervised users. Keep guards in place, use approved "
+            "wheels, follow lab procedures, and wear the required eye protection.",
+        ),
+        "Vinyl Cutter": (
+            "vinyl-cutter.png",
+            "Wide-format vinyl cutter on a wheeled stand",
+            "IDEAS YOU CAN CUT",
+            "From digital artwork to cut graphics",
+            "Create graphics and templates for student projects and displays:",
+            (
+                ("Sign lettering", "Cut lettering for lab displays and project signs."),
+                ("Equipment labels", "Make clear labels for project parts and organizers."),
+                ("Decorative graphics", "Create shapes and graphic elements for displays."),
+                ("Stencils", "Cut reusable templates for repeatable artwork."),
+                ("Window graphics", "Prepare graphic designs for approved smooth surfaces."),
+                ("Project decals", "Add custom graphic details to suitable project surfaces."),
+            ),
+            "Examples depend on the cutter and approved media. Use compatible materials "
+            "and follow the device and lab procedures when handling the cutting blade.",
+        ),
+        "Wood Lathe": (
+            "wood-lathe.png",
+            "Bench wood lathe with headstock, tool rest, and tailstock",
+            "IDEAS YOU CAN TURN",
+            "From wood stock to shaped form",
+            "Explore wood components and designs this lathe can help create:",
+            (
+                ("Knobs and handles", "Turned shapes for project controls and grips."),
+                ("Decorative spindles", "Rounded profiles for design and craft projects."),
+                ("Furniture components", "Small turned parts for model or furniture studies."),
+                ("Cylindrical forms", "Basic shapes for fit, proportion, and design testing."),
+                ("Model components", "Scaled turned elements for projects and demonstrations."),
+                ("Practice profiles", "Sample forms for supervised wood-turning exercises."),
+            ),
+            "Examples for trained, supervised users. Use approved stock, keep guards in "
+            "place, and follow lab procedures with appropriate protective equipment.",
+        ),
+        "Plotter Printer HP": (
+            "plotter-printer-hp.png",
+            "HP printer with paper tray and control display",
+            "IDEAS YOU CAN PRINT",
+            "From design file to printed project",
+            "Prepare visual materials to support project work and communication:",
+            (
+                ("CAD drawings", "Print design views and technical drawings for review."),
+                ("Circuit layouts", "Share board layouts and schematics during project work."),
+                ("Project posters", "Present concepts, diagrams, and student work."),
+                ("Charts and diagrams", "Print visual aids for demonstrations and reports."),
+                ("Documentation", "Create clear pages for project records and reviews."),
+                ("Design proofs", "Check composition and layout before finalizing a design."),
+            ),
+            "Examples depend on the printer model. Confirm supported paper sizes, media, "
+            "and print settings before preparing large-format output.",
+        ),
+        "Advanced Motorized Sewing Machine": (
+            "advanced-motorized-sewing-machine.png",
+            "White motorized sewing machine with stitch-selection controls",
+            "IDEAS YOU CAN SEW",
+            "From fabric pieces to finished project",
+            "Explore sewing and textile work this machine can support:",
+            (
+                ("Garment seams and hems", "Join fabric pieces and finish garment edges."),
+                ("Reusable fabric bags", "Sew practical bags for everyday or project use."),
+                ("Cushion covers", "Create fitted covers for home or display projects."),
+                ("Fabric pouches", "Make compact pouches for carrying small items."),
+                ("Decorative stitch samples", "Compare stitch patterns on suitable fabric."),
+                ("Textile organizers", "Sew simple pockets and organizers from fabric."),
+            ),
+            "Examples depend on the machine model and accessories. Use suitable fabric "
+            "and thread, keep fingers clear of the needle, and follow the machine manual.",
+        ),
+    }
+
     for name, description in visible_equipment:
         with st.container(border=True):
             st.subheader(name)
-            st.write(description)
+            showcase = showcases.get(name)
+            if showcase:
+                (
+                    image_filename,
+                    image_alt,
+                    eyebrow,
+                    headline,
+                    intro,
+                    examples,
+                    note,
+                ) = showcase
+                image_path = Path(__file__).parent / "assets" / image_filename
+                image_data = base64.b64encode(image_path.read_bytes()).decode("ascii")
+                image_media_type = mimetypes.guess_type(image_path.name)[0]
+                if image_media_type is None:
+                    raise ValueError(
+                        f"Unable to determine media type for equipment image: {image_filename}"
+                    )
+                example_cards = "".join(
+                    "<article class='machine-example-card'>"
+                    f"<h4>{escape(title)}</h4><p>{escape(detail)}</p></article>"
+                    for title, detail in examples
+                )
+                st.markdown(
+                    "<section class='machine-showcase' "
+                    f"aria-label='{escape(name, quote=True)} and project ideas'>"
+                    "<div class='pcb-machine-visual'>"
+                    "<span class='pcb-machine-label'>MACHINE IDEAS</span>"
+                    f"<img src='data:{image_media_type};base64,{image_data}' "
+                    f"alt='{escape(image_alt, quote=True)}'>"
+                    "</div>"
+                    "<div class='pcb-showcase-content'>"
+                    f"<p class='pcb-showcase-eyebrow'>{escape(eyebrow)}</p>"
+                    f"<h3>{escape(headline)}</h3>"
+                    f"<p class='pcb-showcase-intro'>{escape(intro)}</p>"
+                    f"<div class='machine-example-grid'>{example_cards}</div>"
+                    f"<p class='pcb-showcase-note'>{escape(note)}</p>"
+                    "</div></section>",
+                    unsafe_allow_html=True,
+                )
+            else:
+                st.write(description)
 
 def render_contact() -> None:
     st.title("Contact")
-    st.write("Get in touch with the AICTE IDEA Lab at CARE College of Engineering.")
+    st.write("Get in touch with CARE IDEA LAB at CARE College of Engineering.")
     st.caption(
         "Official contact details, the college location, and working hours were "
         "not present in the supplied project."
@@ -787,74 +1096,76 @@ def render_contact() -> None:
             st.subheader(label, icon=icon)
             st.write("Not configured")
 
-    st.subheader("Send a message")
-    st.caption("Your message is sent securely to the configured IDEA Lab contact.")
-    if "contact_flash_success" in st.session_state:
-        st.success(st.session_state.pop("contact_flash_success"))
-    st.session_state.setdefault("contact_form_version", 0)
-    form_version = st.session_state["contact_form_version"]
-    form_key = f"contact_message_{form_version}"
-    id_key = f"contact_submission_id_{form_version}"
-    st.session_state.setdefault(id_key, uuid4().hex)
+    form_column = st.container()
+    with form_column:
+        st.subheader("Send a message")
+        st.caption("Your message is sent securely to the configured CARE IDEA LAB contact.")
+        if "contact_flash_success" in st.session_state:
+            st.success(st.session_state.pop("contact_flash_success"))
+        st.session_state.setdefault("contact_form_version", 0)
+        form_version = st.session_state["contact_form_version"]
+        form_key = f"contact_message_{form_version}"
+        id_key = f"contact_submission_id_{form_version}"
+        st.session_state.setdefault(id_key, uuid4().hex)
 
-    with st.form(form_key, border=True):
-        name = st.text_input("Full name", key=f"contact_name_{form_version}")
-        email = st.text_input("Email address", key=f"contact_email_{form_version}")
-        phone = st.text_input("Phone number", key=f"contact_phone_{form_version}")
-        organization = st.text_input(
-            "Organization / college name", key=f"contact_organization_{form_version}"
-        )
-        subject = st.text_input("Subject", key=f"contact_subject_{form_version}")
-        message = st.text_area("Message", key=f"contact_body_{form_version}")
-        submitted = st.form_submit_button(
-            "Send message",
-            type="primary",
-            icon=":material/send:",
-        )
-
-    if submitted:
-        missing = [
-            field
-            for field, value in (
-                ("name", name),
-                ("email", email),
-                ("subject", subject),
-                ("message", message),
+        with st.form(form_key, border=True):
+            name = st.text_input("Full name", key=f"contact_name_{form_version}")
+            email = st.text_input("Email address", key=f"contact_email_{form_version}")
+            phone = st.text_input("Phone number", key=f"contact_phone_{form_version}")
+            organization = st.text_input(
+                "Organization / college name", key=f"contact_organization_{form_version}"
             )
-            if not value.strip()
-        ]
-        if missing:
-            st.error("Please complete the required fields: " + ", ".join(missing) + ".")
-        elif not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email.strip()):
-            st.error("Enter a valid email address.")
-        elif st.session_state.get("contact_submission_in_progress", False):
-            st.warning("Your message is already being sent. Please wait.")
-        else:
-            st.session_state["contact_submission_in_progress"] = True
-            with st.spinner("Sending your message..."):
-                try:
-                    accepted, result_message = submit_email_request(
-                        {
-                            "submissionId": st.session_state[id_key],
-                            "name": name,
-                            "email": email,
-                            "phone": phone,
-                            "organization": organization,
-                            "subject": subject,
-                            "message": message,
-                        },
-                        "/api/contact",
-                        "Message",
-                    )
-                finally:
-                    st.session_state["contact_submission_in_progress"] = False
+            subject = st.text_input("Subject", key=f"contact_subject_{form_version}")
+            message = st.text_area("Message", key=f"contact_body_{form_version}")
+            submitted = st.form_submit_button(
+                "Send message",
+                type="primary",
+                icon=":material/send:",
+            )
 
-            if accepted:
-                st.session_state["contact_flash_success"] = result_message
-                st.session_state["contact_form_version"] = form_version + 1
-                st.rerun()
+        if submitted:
+            missing = [
+                field
+                for field, value in (
+                    ("name", name),
+                    ("email", email),
+                    ("subject", subject),
+                    ("message", message),
+                )
+                if not value.strip()
+            ]
+            if missing:
+                st.error("Please complete the required fields: " + ", ".join(missing) + ".")
+            elif not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email.strip()):
+                st.error("Enter a valid email address.")
+            elif st.session_state.get("contact_submission_in_progress", False):
+                st.warning("Your message is already being sent. Please wait.")
             else:
-                st.error(result_message)
+                st.session_state["contact_submission_in_progress"] = True
+                with st.spinner("Sending your message..."):
+                    try:
+                        accepted, result_message = submit_email_request(
+                            {
+                                "submissionId": st.session_state[id_key],
+                                "name": name,
+                                "email": email,
+                                "phone": phone,
+                                "organization": organization,
+                                "subject": subject,
+                                "message": message,
+                            },
+                            "/api/contact",
+                            "Message",
+                        )
+                    finally:
+                        st.session_state["contact_submission_in_progress"] = False
+
+                if accepted:
+                    st.session_state["contact_flash_success"] = result_message
+                    st.session_state["contact_form_version"] = form_version + 1
+                    st.rerun()
+                else:
+                    st.error(result_message)
 
 def render_inventory() -> None:
     st.title("Inventory")
@@ -865,7 +1176,6 @@ def render_inventory() -> None:
         icon=":material/inventory_2:",
         type="primary",
     )
-
 
 def resolve_api_base_url() -> str:
     raw_url = os.environ.get("IDEA_LAB_CONTACT_API_URL", "").strip()
@@ -1369,6 +1679,178 @@ st.markdown(
         font-weight: 600;
         text-align: center;
     }
+    .machine-showcase {
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(150px, 0.72fr) minmax(0, 2fr);
+        gap: clamp(1.25rem, 3vw, 2.5rem);
+        align-items: center;
+        overflow: hidden;
+        margin-top: 0.6rem;
+        padding: clamp(1.1rem, 3vw, 2.2rem);
+        border: 1px solid rgba(115, 185, 218, 0.48);
+        border-radius: 1.25rem;
+        background:
+            radial-gradient(ellipse at 12% 50%, rgba(74, 183, 199, 0.2), transparent 38%),
+            linear-gradient(125deg, #10243b, #183d5b 58%, #14586b);
+        color: #f5fbff;
+        isolation: isolate;
+    }
+    .machine-showcase::before {
+        position: absolute;
+        z-index: -1;
+        inset: -50%;
+        background: repeating-linear-gradient(
+            115deg,
+            transparent 0 42px,
+            rgba(116, 218, 218, 0.075) 43px 44px,
+            transparent 45px 86px
+        );
+        content: "";
+        animation: pcb-circuit-sweep 16s linear infinite;
+    }
+    .pcb-machine-visual {
+        position: relative;
+        display: grid;
+        min-height: 17rem;
+        place-items: center;
+        animation: pcb-machine-arrive 850ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+    .pcb-machine-visual::before {
+        position: absolute;
+        width: min(15rem, 100%);
+        aspect-ratio: 1;
+        border: 1px solid rgba(112, 224, 225, 0.35);
+        border-radius: 50%;
+        box-shadow: 0 0 38px rgba(49, 206, 211, 0.18), inset 0 0 38px rgba(49, 206, 211, 0.12);
+        content: "";
+        animation: pcb-orbit-pulse 4s ease-in-out infinite;
+    }
+    .pcb-machine-visual img {
+        position: relative;
+        z-index: 1;
+        display: block;
+        width: auto;
+        max-width: 90%;
+        height: 16rem;
+        border: 4px solid rgba(239, 249, 253, 0.9);
+        border-radius: 0.8rem;
+        object-fit: contain;
+        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.36);
+        transition: transform 280ms ease, box-shadow 280ms ease;
+    }
+    .pcb-machine-visual:hover img {
+        transform: translateY(-5px) scale(1.035);
+        box-shadow: 0 24px 48px rgba(0, 0, 0, 0.42);
+    }
+    .pcb-machine-label {
+        position: absolute;
+        z-index: 2;
+        top: 0.15rem;
+        left: 50%;
+        padding: 0.35rem 0.75rem;
+        border: 1px solid rgba(142, 235, 231, 0.4);
+        border-radius: 999px;
+        background: rgba(8, 25, 42, 0.72);
+        color: #a7f0e2;
+        font-size: 0.68rem;
+        font-weight: 750;
+        letter-spacing: 0.14em;
+        transform: translateX(-50%);
+    }
+    .pcb-showcase-content {
+        min-width: 0;
+    }
+    .pcb-showcase-eyebrow {
+        margin: 0 0 0.45rem;
+        color: #8de5d9;
+        font-size: 0.74rem;
+        font-weight: 750;
+        letter-spacing: 0.16em;
+    }
+    .pcb-showcase-content h3 {
+        margin: 0 0 0.45rem;
+        color: #fff;
+        font-size: clamp(1.45rem, 2.6vw, 2.15rem);
+        line-height: 1.15;
+    }
+    .pcb-showcase-intro {
+        margin: 0 0 1rem;
+        color: rgba(240, 249, 255, 0.82);
+    }
+    .machine-example-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.65rem;
+    }
+    .machine-example-card {
+        min-width: 0;
+        padding: 0.8rem 0.9rem;
+        border: 1px solid rgba(175, 226, 236, 0.2);
+        border-radius: 0.8rem;
+        background: rgba(234, 248, 255, 0.08);
+        animation: pcb-card-arrive 650ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+        transition: transform 200ms ease, background 200ms ease, border-color 200ms ease;
+    }
+    .machine-example-card:nth-child(2) { animation-delay: 90ms; }
+    .machine-example-card:nth-child(3) { animation-delay: 180ms; }
+    .machine-example-card:nth-child(4) { animation-delay: 270ms; }
+    .machine-example-card:nth-child(5) { animation-delay: 360ms; }
+    .machine-example-card:nth-child(6) { animation-delay: 450ms; }
+    .machine-example-card:hover {
+        transform: translateY(-4px);
+        border-color: rgba(141, 229, 217, 0.7);
+        background: rgba(234, 248, 255, 0.15);
+    }
+    .machine-example-card h4 {
+        margin: 0 0 0.25rem;
+        color: #fff;
+        font-size: 0.97rem;
+        line-height: 1.3;
+    }
+    .machine-example-card p {
+        margin: 0;
+        color: rgba(240, 249, 255, 0.76);
+        font-size: 0.83rem;
+        line-height: 1.45;
+    }
+    .pcb-showcase-note {
+        margin: 0.85rem 0 0;
+        color: rgba(240, 249, 255, 0.65);
+        font-size: 0.76rem;
+    }
+    @keyframes pcb-circuit-sweep {
+        from { transform: translate3d(-3%, -2%, 0); }
+        to { transform: translate3d(3%, 2%, 0); }
+    }
+    @keyframes pcb-orbit-pulse {
+        0%, 100% { transform: scale(0.94); opacity: 0.5; }
+        50% { transform: scale(1.04); opacity: 1; }
+    }
+    @keyframes pcb-machine-arrive {
+        from { opacity: 0; transform: translateY(28px) scale(0.96); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes pcb-card-arrive {
+        from { opacity: 0; transform: translateY(16px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    @media (max-width: 700px) {
+        .machine-showcase {
+            grid-template-columns: minmax(0, 1fr);
+        }
+        .pcb-machine-visual {
+            min-height: 15rem;
+        }
+        .pcb-machine-visual img {
+            height: 13.5rem;
+        }
+    }
+    @media (max-width: 420px) {
+        .machine-example-grid {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
     @media (hover: hover) {
         div[class*="st-key-project-card-"]:hover {
             box-shadow: 0 8px 24px rgba(18, 59, 99, 0.14);
@@ -1380,16 +1862,7 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-brand_col, institution_col = st.columns([1.2, 1], vertical_alignment="center")
-with brand_col:
-    st.markdown("### :material/precision_manufacturing: AICTE IDEA Lab")
-with institution_col:
-    with st.container(horizontal_alignment="right"):
-        st.image(
-            str(COLLEGE_LOGO_PATH),
-            alt="CARE College of Engineering logo with accreditation marks",
-            width=320,
-        )
+st.markdown("### :material/precision_manufacturing: CARE IDEA LAB")
 
 selected_page = st.segmented_control(
     "Main navigation",

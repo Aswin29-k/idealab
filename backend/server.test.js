@@ -47,7 +47,7 @@ async function startBackend(mode) {
         FRONTEND_ORIGIN:
           "http://localhost:8501, http://127.0.0.1:8501/, https://idealab-3htc.onrender.com",
         RESEND_API_KEY: "re_test-key",
-        EMAIL_FROM: "IDEA Lab <sender@mock.test>",
+        EMAIL_FROM: "CARE IDEA LAB <sender@mock.test>",
         RECEIVER_EMAIL: "test-receiver@mock.test",
         TEST_PROVIDER_MODE: mode,
         TEST_PROVIDER_SEND_COUNT: sendCountPath,
@@ -167,10 +167,13 @@ test("contact endpoint preserves email content and uses provider idempotency", a
       fs.readFileSync(backend.sendCountPath, "utf8").trim(),
     );
     assert.equal(sent.idempotencyKey, "contact/1234567890abcdef1234567890abcdef");
-    assert.equal(sent.body.from, "IDEA Lab <sender@mock.test>");
+    assert.equal(sent.body.from, "CARE IDEA LAB <sender@mock.test>");
     assert.deepEqual(sent.body.to, ["test-receiver@mock.test"]);
     assert.equal(sent.body.reply_to, "sender@mock.test");
-    assert.equal(sent.body.subject, "IDEA Lab contact: Automated contact test");
+    assert.equal(
+      sent.body.subject,
+      "CARE IDEA LAB contact: Automated contact test",
+    );
     assert.match(sent.body.text, /This message is sent only to a mocked SMTP transport\./);
   } finally {
     await backend.close();

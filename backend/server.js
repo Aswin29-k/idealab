@@ -327,9 +327,9 @@ async function sendContactEmail(contact, submissionId) {
     from: emailFrom,
     to: [receiverEmail],
     reply_to: contact.email,
-    subject: `IDEA Lab contact: ${contact.subject}`,
+    subject: `CARE IDEA LAB contact: ${contact.subject}`,
     text: [
-      "A new message was submitted through the IDEA Lab contact form.",
+      "A new message was submitted through the CARE IDEA LAB contact form.",
       "",
       `Timestamp: ${timestamp}`,
       `Name: ${contact.name}`,
@@ -477,7 +477,7 @@ app.use((error, _request, response, next) => {
 });
 
 app.listen(port, "0.0.0.0", () => {
-  console.log(`IDEA Lab contact API listening on port ${port}.`);
+  console.log(`CARE IDEA LAB contact API listening on port ${port}.`);
   checkSmtpConnectivity();
   if (!emailConfigured) {
     console.warn(
