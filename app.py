@@ -1479,6 +1479,9 @@ st.markdown(
         background: linear-gradient(180deg, #0D151B, #142630);
         color: var(--idea-white);
     }
+    [data-testid="stMainMenuPopover"] > div > div:last-child {
+        display: none;
+    }
     [data-testid="stSidebar"] label,
     [data-testid="stSidebar"] p,
     [data-testid="stSidebar"] span {
@@ -1900,7 +1903,6 @@ with st.sidebar:
                              format_func=navigation_label, label_visibility="collapsed")
     st.space("large")
     st.caption("CARE COLLEGE OF ENGINEERING")
-    st.badge("Aqua · Blue · Black", color="blue")
 
 st.caption(f"CARE IDEA LAB  /  {selected_page.upper()}")
 
