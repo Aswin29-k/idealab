@@ -19,6 +19,7 @@ from dotenv import load_dotenv
 import streamlit as st
 
 from problem_hub_ui import render_problem_hub
+from lab_design import BRAND_MARK, HOME_HERO, MISSION_HERO, navigation_label, project_illustration
 
 logger = logging.getLogger(__name__)
 load_dotenv(Path(__file__).parent / ".env")
@@ -304,19 +305,35 @@ EQUIPMENT = (
     ),
 )
 
+def go_to_page(page: str) -> None:
+    st.session_state["main_navigation"] = page
+
+
 def render_home() -> None:
-    st.caption("INNOVATION · DESIGN · ENGINEERING · APPLICATION")
     st.title("Ideas take shape here.")
-    st.subheader("CARE IDEA LAB")
-    st.write("CARE College of Engineering")
+    st.caption("INNOVATION · DESIGN · ENGINEERING · APPLICATION")
+    feature, overview = st.columns([1.8, 1], gap="large")
+    with feature:
+        st.image(HOME_HERO, width="stretch", alt="Innovation workspace. Build the next useful thing. Explore ideas and design prototypes.")
+        st.button("Explore projects", icon=":material/arrow_forward:", type="primary",
+                  on_click=go_to_page, args=("Projects",))
+    with overview:
+        with st.container(border=True, height="stretch"):
+            st.badge("Lab overview", color="blue")
+            st.subheader("CARE IDEA LAB")
+            st.caption("CARE College of Engineering")
+            st.write("A collaborative space for practical engineering and innovation.")
+            metrics = st.columns(2)
+            metrics[0].metric("Machines", len(EQUIPMENT))
+            metrics[1].metric("Projects", sum(len(items) for _, items in PROJECT_CATEGORIES))
+            st.button("Visit Problem Hub", icon=":material/lightbulb:", width="stretch",
+                      on_click=go_to_page, args=("Problem Hub",))
+    st.space("large")
+    st.header("From curiosity to creation")
     st.write(
         "A collaborative space for students to explore ideas, learn by doing, "
         "and develop practical solutions through hands-on engineering."
     )
-    st.badge("Student innovation space", icon=":material/lightbulb:")
-
-    st.space("large")
-    st.header("From curiosity to creation")
     st.write(
         "CARE IDEA LAB supports a practical, interdisciplinary approach to learning. "
         "Students can explore concepts, work together, and turn project ideas into "
@@ -392,15 +409,16 @@ def render_home() -> None:
 def render_mission_vision() -> None:
     st.title("Mission & Vision")
     st.write("A shared purpose for hands-on learning and meaningful innovation.")
-    mission, vision = st.columns(2)
-    with mission.container(border=True, height="stretch"):
+    feature, details = st.columns([1.25, 1], gap="large")
+    with feature:
+        st.image(MISSION_HERO, width="stretch", alt="Our north star. Make ideas matter.")
+    with details.container(border=True, height="stretch"):
         st.subheader("Our mission", icon=":material/track_changes:")
         st.write(
             "To encourage innovation through practical learning, accessible "
             "hands-on making, collaborative research, and the development of student "
             "projects that connect engineering knowledge with real-world needs."
         )
-    with vision.container(border=True, height="stretch"):
         st.subheader("Our vision", icon=":material/visibility:")
         st.write(
             "To nurture a learning community where students confidently transform "
@@ -426,6 +444,17 @@ def render_mission_vision() -> None:
 
 def render_programs() -> None:
     st.title("Programs")
+    feature, overview = st.columns([1.3, 1], gap="large")
+    with feature.container(border=True, height="stretch"):
+        st.badge("Featured proposed activity", color="blue")
+        st.subheader("Ideation Workshops", icon=":material/lightbulb:")
+        st.write(ACTIVITIES[3][3])
+        st.caption(f"{ACTIVITIES[3][2]} · {ACTIVITIES[3][4]}")
+    with overview.container(border=True, height="stretch"):
+        st.badge("Program overview", color="green")
+        st.metric("Proposed activities", len(ACTIVITIES))
+        st.write("Explore training, workshops, mentorship and industry collaboration below.")
+    st.space("medium")
     st.header("Proposed Activities for CARE IDEA LAB")
     st.write(
         "Proposed Activities for CARE IDEA LAB at CARE College of Engineering include "
@@ -455,15 +484,15 @@ def render_programs() -> None:
         """
         <style>
         :root {
-            --idea-navy: #123B63;
-            --idea-green: #32B56A;
-            --idea-blue: #2789C9;
-            --idea-light-blue: #EAF5FC;
+            --idea-navy: #102B42;
+            --idea-green: #1A8F9A;
+            --idea-blue: #287CB3;
+            --idea-light-blue: #DDF6F4;
             --idea-white: #FFFFFF;
-            --idea-light-grey: #F4F6F8;
-            --idea-dark-text: #243447;
-            --idea-border: #D7E3EC;
-            --idea-muted: #5C6F82;
+            --idea-light-grey: #F3F7F8;
+            --idea-dark-text: #14252F;
+            --idea-border: #D5E4E8;
+            --idea-muted: #526873;
         }
         .stApp,
         [data-testid="stAppViewContainer"] {
@@ -707,12 +736,8 @@ def render_projects() -> None:
                     height="stretch",
                     key=f"project-card-{card_key}",
                 ):
-                    st.markdown(
-                        "<div class='project-image-placeholder' role='img' "
-                        "aria-label='Project image coming soon'>"
-                        "Project image coming soon</div>",
-                        unsafe_allow_html=True,
-                    )
+                    st.image(project_illustration(category), width="stretch",
+                             alt=f"Illustrated preview for {category}")
                     st.subheader(name)
                     with st.expander("View Details"):
                         st.caption("Details Coming Soon")
@@ -1427,15 +1452,15 @@ st.markdown(
     """
     <style>
     :root {
-        --idea-navy: #123B63;
-        --idea-green: #32B56A;
-        --idea-blue: #2789C9;
-        --idea-light-blue: #EAF5FC;
+        --idea-navy: #102B42;
+        --idea-green: #1A8F9A;
+        --idea-blue: #287CB3;
+        --idea-light-blue: #DDF6F4;
         --idea-white: #FFFFFF;
-        --idea-light-grey: #F4F6F8;
-        --idea-dark-text: #243447;
-        --idea-border: #D7E3EC;
-        --idea-muted: #5C6F82;
+        --idea-light-grey: #F3F7F8;
+        --idea-dark-text: #14252F;
+        --idea-border: #D5E4E8;
+        --idea-muted: #526873;
     }
     .stApp,
     [data-testid="stAppViewContainer"] {
@@ -1443,7 +1468,7 @@ st.markdown(
         color: var(--idea-dark-text);
     }
     [data-testid="stHeader"] {
-        background: rgba(244, 246, 248, 0.88);
+        background: rgba(243, 247, 248, 0.94);
     }
     [data-testid="stMainBlockContainer"] {
         max-width: 1280px;
@@ -1451,7 +1476,7 @@ st.markdown(
         padding-bottom: 2.5rem;
     }
     [data-testid="stSidebar"] {
-        background: linear-gradient(180deg, var(--idea-navy), #0D2E4D);
+        background: linear-gradient(180deg, #0D151B, #142630);
         color: var(--idea-white);
     }
     [data-testid="stSidebar"] label,
@@ -1625,19 +1650,21 @@ st.markdown(
         }
     }
     .st-key-main_navigation [role="radiogroup"] {
-        gap: 0.4rem;
+        gap: 0.35rem;
         display: flex;
-        flex-wrap: wrap !important;
+        flex-direction: column;
+        align-items: stretch;
         width: 100%;
         max-width: 100%;
         min-width: 0;
         box-sizing: border-box;
     }
     .st-key-main_navigation [role="radio"] {
-        border: 1px solid var(--idea-border);
-        border-radius: 999px;
-        background: var(--idea-white);
-        color: var(--idea-navy);
+        border: 1px solid transparent;
+        border-radius: 0.8rem;
+        padding: 0.55rem 0.7rem;
+        background: transparent;
+        color: #EAF5F6;
         transition: transform 160ms ease, box-shadow 160ms ease,
             border-color 160ms ease, background 160ms ease;
     }
@@ -1647,8 +1674,8 @@ st.markdown(
         transform: translateY(-1px);
     }
     .st-key-main_navigation [role="radio"][aria-checked="true"] {
-        border-color: var(--idea-navy);
-        background: linear-gradient(110deg, var(--idea-navy), var(--idea-blue));
+        border-color: #63C9CA;
+        background: linear-gradient(110deg, #205565, #193443);
         color: var(--idea-white);
     }
     @media (max-width: 768px) {
@@ -1865,17 +1892,17 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-st.markdown("### :material/precision_manufacturing: CARE IDEA LAB")
+with st.sidebar:
+    st.image(BRAND_MARK, width="stretch", alt="CARE IDEA LAB")
+    st.space("medium")
+    st.caption("WORKSPACE")
+    selected_page = st.radio("Main navigation", NAV_ITEMS, key="main_navigation",
+                             format_func=navigation_label, label_visibility="collapsed")
+    st.space("large")
+    st.caption("CARE COLLEGE OF ENGINEERING")
+    st.badge("Aqua · Blue · Black", color="blue")
 
-selected_page = st.segmented_control(
-    "Main navigation",
-    options=NAV_ITEMS,
-    default="Home",
-    key="main_navigation",
-    label_visibility="collapsed",
-    width="stretch",
-    wrap=True,
-)
+st.caption(f"CARE IDEA LAB  /  {selected_page.upper()}")
 
 if selected_page == "Home":
     render_home()
