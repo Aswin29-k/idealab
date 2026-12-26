@@ -18,6 +18,8 @@ from uuid import uuid4
 from dotenv import load_dotenv
 import streamlit as st
 
+from problem_hub_ui import render_problem_hub
+
 logger = logging.getLogger(__name__)
 load_dotenv(Path(__file__).parent / ".env")
 
@@ -32,6 +34,7 @@ NAV_ITEMS = (
     "Mission & Vision",
     "Programs",
     "Projects",
+    "Problem Hub",
     "Machinery",
     "Inventory",
     "Contact",
@@ -1882,6 +1885,8 @@ elif selected_page == "Programs":
     render_programs()
 elif selected_page == "Projects":
     render_projects()
+elif selected_page == "Problem Hub":
+    render_problem_hub(submit_email_request)
 elif selected_page == "Machinery":
     render_machinery()
 elif selected_page == "Inventory":
